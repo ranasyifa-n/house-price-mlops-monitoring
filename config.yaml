@@ -18,9 +18,9 @@ model:
   max_features: 1.0
   random_state: 43                   # seed: hasil bisa diulang persis
 
-# MAE di atas batas ini = model DITOLAK masuk registry
+# MAE above this USD threshold = model rejected from registry
 quality_gate:
-  max_mae: 300000000                 # Rp 300 juta (override: env MAX_MAE)
+  max_mae: 50000                 # Rp 300 juta (override: env MAX_MAE)
 
 mlflow:
   tracking_uri: http://localhost:5001   # override: env MLFLOW_TRACKING_URI

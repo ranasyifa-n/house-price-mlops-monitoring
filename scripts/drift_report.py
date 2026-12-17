@@ -22,7 +22,7 @@ from scipy.stats import chi2_contingency, ks_2samp
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # supaya bisa import src.*
 
 from src.config import FEATURES, NUMERIC_FEATURES, TARGET, load_config  # noqa: E402
-from src.evaluate import format_rupiah  # noqa: E402
+from src.evaluate import format_usd  # noqa: E402
 
 PSI_DRIFT, PSI_WARN, P_VALUE = 0.25, 0.10, 0.05
 
@@ -90,8 +90,8 @@ def model_check(cur: pd.DataFrame) -> None:
     model = mlflow.pyfunc.load_model(f"models:/{cfg.model_name}/{version}")
     mae_now = float(np.mean(np.abs(model.predict(cur[FEATURES]) - cur[TARGET])))
     mae_ref = version_mae(client, cfg.model_name, version)
-    print(f"MAE champion v{version}: test set {format_rupiah(mae_ref)} -> data ini "
-          f"{format_rupiah(mae_now)} ({mae_now / mae_ref:.2f}x)")
+    print(f"MAE champion v{version}: test set {format_usd(mae_ref)} -> data ini "
+          f"{format_usd(mae_now)} ({mae_now / mae_ref:.2f}x)")
 
 
 def main() -> int:

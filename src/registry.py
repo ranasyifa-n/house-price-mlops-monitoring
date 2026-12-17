@@ -7,7 +7,7 @@ from mlflow import MlflowClient
 from mlflow.exceptions import MlflowException
 
 from src.config import Config
-from src.evaluate import format_rupiah
+from src.evaluate import format_usd
 
 
 def get_client(cfg: Config) -> MlflowClient:
@@ -39,7 +39,7 @@ def print_registry(client: MlflowClient, name: str) -> None:
     print(f"\nRegistry '{name}':")
     for mv in versions:
         mae = client.get_run(mv.run_id).data.metrics.get("mae")
-        mae_txt = format_rupiah(mae) if mae is not None else "-"
+        mae_txt = format_usd(mae) if mae is not None else "-"
         print(f"  v{mv.version:<3} MAE {mae_txt:<14} {' '.join(sorted(by_version.get(str(mv.version), [])))}")
 
 

@@ -1,8 +1,5 @@
-"""src/config.py — baca config.yaml, lalu izinkan override dari environment variable.
 
-Kenapa begini? Supaya angka (path, threshold, alamat server) tidak di-hardcode di kode,
-dan laptop / container / CI bisa memakai nilai berbeda tanpa mengubah satu baris kode pun.
-"""
+"""src/config.py — configuration and Kaggle House Prices feature definitions."""
 from __future__ import annotations
 
 import os
@@ -11,28 +8,32 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]  # folder lab (tempat config.yaml)
+ROOT = Path(__file__).resolve().parents[1]
 
+# Keep this feature list identical across training and API inference.
 FEATURES = [
-    "luas_tanah_m2",
-    "luas_bangunan_m2",
-    "kamar_tidur",
-    "kamar_mandi",
-    "jarak_ke_pusat_km",
-    "umur_bangunan_tahun",
-    "kota",
+    "OverallQual",
+    "GrLivArea",
+    "GarageCars",
+    "TotalBsmtSF",
+    "YearBuilt",
+    "FullBath",
+    "BedroomAbvGr",
+    "Neighborhood",
 ]
-NUMERIC_FEATURES = FEATURES[:-1]
-TARGET = "harga"
-KOTA = [
-    "Jakarta Selatan",
-    "Jakarta Barat",
-    "Jakarta Timur",
-    "Depok",
-    "Tangerang Selatan",
-    "Bekasi",
-    "Bogor",
+
+NUMERIC_FEATURES = [
+    "OverallQual",
+    "GrLivArea",
+    "GarageCars",
+    "TotalBsmtSF",
+    "YearBuilt",
+    "FullBath",
+    "BedroomAbvGr",
 ]
+
+CATEGORICAL_FEATURES = ["Neighborhood"]
+TARGET = "SalePrice"
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,7 @@ def load_config(path: str | Path | None = None) -> Config:
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     model = dict(raw["model"])
     random_state = int(model.pop("random_state"))
+
     return Config(
         model_name=raw["project"]["model_name"],
         experiment=raw["project"]["experiment"],
@@ -61,7 +63,6 @@ def load_config(path: str | Path | None = None) -> Config:
         min_rows=int(raw["data"]["min_rows"]),
         model_params=model,
         random_state=random_state,
-        # environment variable menang atas config.yaml
         max_mae=float(os.getenv("MAX_MAE", raw["quality_gate"]["max_mae"])),
         tracking_uri=os.getenv("MLFLOW_TRACKING_URI", raw["mlflow"]["tracking_uri"]),
     )

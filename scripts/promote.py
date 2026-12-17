@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # supaya bisa import src.*
 
 from src.config import load_config  # noqa: E402
-from src.evaluate import format_rupiah  # noqa: E402
+from src.evaluate import format_usd  # noqa: E402
 from src.registry import alias_version, get_client, print_registry, reload_api, version_mae  # noqa: E402
 
 
@@ -46,8 +46,8 @@ def main() -> int:
     cand_mae = version_mae(client, name, candidate)
     champ_mae = version_mae(client, name, champion) if champion else None
     if champ_mae is not None:
-        print(f"Champion  v{champion}: MAE {format_rupiah(champ_mae)}")
-    print(f"Kandidat  v{candidate}: MAE {format_rupiah(cand_mae)}")
+        print(f"Champion  v{champion}: MAE {format_usd(champ_mae)}")
+    print(f"Kandidat  v{candidate}: MAE {format_usd(cand_mae)}")
     if champ_mae is not None and cand_mae > champ_mae and not args.force:
         print("[DITOLAK] Kandidat lebih buruk dari champion. Pakai --force kalau yakin.")
         return 1

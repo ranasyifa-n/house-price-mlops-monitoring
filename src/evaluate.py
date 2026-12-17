@@ -1,11 +1,12 @@
-"""src/evaluate.py — ukur model + QUALITY GATE (gerbang mutu sebelum registry)."""
+
+"""src/evaluate.py — model evaluation and quality gate."""
 from __future__ import annotations
 
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 
 
 class QualityGateError(Exception):
-    """Model tidak lolos gerbang mutu -> tidak boleh didaftarkan ke registry."""
+    """Raised when a model fails the quality gate."""
 
 
 def evaluate(model, X, y) -> dict[str, float]:
@@ -18,14 +19,13 @@ def evaluate(model, X, y) -> dict[str, float]:
 
 
 def quality_gate(metrics: dict[str, float], max_mae: float) -> None:
-    """Gerbang mutu: MAE di atas batas = raise (BUKAN print), supaya pipeline benar-benar berhenti."""
+    """Reject models whose MAE exceeds the configured USD threshold."""
     if metrics["mae"] > max_mae:
-        mae, batas = format_rupiah(metrics["mae"]), format_rupiah(max_mae)
-        raise QualityGateError(f"MAE {mae} > batas {batas}")
+        mae = format_usd(metrics["mae"])
+        limit = format_usd(max_mae)
+        raise QualityGateError(f"MAE {mae} exceeds the limit {limit}")
 
 
-def format_rupiah(x: float) -> str:
-    """251_123_456 -> 'Rp 251,1 jt'   |   1_710_000_000 -> 'Rp 1,71 M'"""
-    if abs(x) >= 1e9:
-        return f"Rp {x / 1e9:.2f} M".replace(".", ",")
-    return f"Rp {x / 1e6:.1f} jt".replace(".", ",")
+def format_usd(x: float) -> str:
+    """Format a USD value for readable training output."""
+    return f"${x:,.2f}"
